@@ -1,0 +1,40 @@
+# .NET / Visual Studio
+bin/
+obj/
+out/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Visual Studio / Rider / VS Code
+.vs/
+.vscode/
+.idea/
+*.swp
+
+# Build sonuçları
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+
+# EF Core / veritabanı yerel dosyaları
+*.mdf
+*.ldf
+*.db
+*.db-shm
+*.db-wal
+
+# NuGet
+*.nupkg
+packages/
+
+# Kullanıcıya özel / gizli ayarlar (connection string vb. buraya konursa)
+appsettings.*.json
+!appsettings.json
+secrets.json
+
+# İşletim sistemi
+.DS_Store
+Thumbs.db
