@@ -2,7 +2,7 @@
 
 #nullable disable
 
-namespace KutuphaneYonetim.Migrations
+namespace Kutuphane.DataAccess.Migrations
 {
     /// <inheritdoc />
     public partial class Ilk : Migration

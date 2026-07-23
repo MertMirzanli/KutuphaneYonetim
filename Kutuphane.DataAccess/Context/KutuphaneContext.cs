@@ -1,7 +1,7 @@
 using Microsoft.EntityFrameworkCore;
-using KutuphaneYonetim.Entities;
+using Kutuphane.Entities;
 
-namespace KutuphaneYonetim.DataAccess;
+namespace Kutuphane.DataAccess.Context;
 
 public class KutuphaneContext : DbContext
 {
@@ -16,12 +16,14 @@ public class KutuphaneContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
+        
         modelBuilder.Entity<Kitap>()
             .HasOne(k => k.Yazar)
             .WithMany(y => y.Kitaplar)
             .HasForeignKey(k => k.YazarId)
             .OnDelete(DeleteBehavior.Restrict);
 
+       
         modelBuilder.Entity<Kitap>()
             .HasMany(k => k.Kategoriler)
             .WithMany(c => c.Kitaplar);
