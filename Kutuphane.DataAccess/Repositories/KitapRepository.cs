@@ -4,51 +4,24 @@ using Kutuphane.Entities;
 
 namespace Kutuphane.DataAccess.Repositories;
 
-// Somut sinif: sozlesmeyi EF Core ile dolduruyor.
-// Butun veritabani detayi burada sakli.
-public class KitapRepository : IKitapRepository
+public class KitapRepository : GenericRepository<Kitap>, IKitapRepository
 {
-    private readonly KutuphaneContext _context;
+    public KitapRepository(KutuphaneContext context) : base(context) { }
 
-    public KitapRepository(KutuphaneContext context)
-    {
-        _context = context;
-    }
+    private IQueryable<Kitap> Query() =>
+        _dbSet.Include(k => k.Yazar).Include(k => k.Kategoriler);
 
-    
-    private IQueryable<Kitap> Sorgu() =>
-        _context.Kitaplar
-            .Include(k => k.Yazar)
-            .Include(k => k.Kategoriler);
+    public List<Kitap> GetListWithDetails() => Query().ToList();
 
-    public List<Kitap> Hepsi() => Sorgu().ToList();
+    public List<Kitap> SearchByName(string kelime) =>
+        Query().Where(k => k.Ad.ToLower().Contains(kelime.ToLower())).ToList();
 
-    public List<Kitap> AdaGoreAra(string kelime) =>
-        Sorgu().Where(k => k.Ad.ToLower().Contains(kelime.ToLower())).ToList();
+    public List<Kitap> GetByAuthor(int yazarId) =>
+        Query().Where(k => k.YazarId == yazarId).ToList();
 
-    public List<Kitap> YazaraGore(int yazarId) =>
-        Sorgu().Where(k => k.YazarId == yazarId).ToList();
+    public List<Kitap> GetByCategory(int kategoriId) =>
+        Query().Where(k => k.Kategoriler.Any(c => c.Id == kategoriId)).ToList();
 
-    public List<Kitap> KategoriyeGore(int kategoriId) =>
-        Sorgu().Where(k => k.Kategoriler.Any(c => c.Id == kategoriId)).ToList();
-
-    public Kitap? Getir(int id) => Sorgu().FirstOrDefault(k => k.Id == id);
-
-    public void Ekle(Kitap kitap)
-    {
-        _context.Kitaplar.Add(kitap);
-        _context.SaveChanges();
-    }
-
-    public void Guncelle(Kitap kitap)
-    {
-        _context.Kitaplar.Update(kitap);
-        _context.SaveChanges();
-    }
-
-    public void Sil(Kitap kitap)
-    {
-        _context.Kitaplar.Remove(kitap);
-        _context.SaveChanges();
-    }
+    public Kitap? GetByIdWithDetails(int id) =>
+        Query().FirstOrDefault(k => k.Id == id);
 }

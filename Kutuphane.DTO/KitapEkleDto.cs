@@ -1,6 +1,5 @@
 namespace Kutuphane.DTO;
 
-
 public class KitapEkleDto
 {
     public string Ad { get; set; } = "";

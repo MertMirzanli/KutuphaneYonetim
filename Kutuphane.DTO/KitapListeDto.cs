@@ -1,6 +1,5 @@
 namespace Kutuphane.DTO;
 
-
 public class KitapListeDto
 {
     public int Id { get; set; }

@@ -13,39 +13,36 @@ public class YazarService
         _yazarRepo = yazarRepo;
     }
 
-    public void Ekle(string adSoyad)
+    public void Create(string adSoyad)
     {
         if (string.IsNullOrWhiteSpace(adSoyad))
             throw new Exception("Yazar adi bos olamaz.");
 
-        _yazarRepo.Ekle(new Yazar { AdSoyad = adSoyad });
+        _yazarRepo.Create(new Yazar { AdSoyad = adSoyad });
     }
 
-    public void Guncelle(int id, string yeniAdSoyad)
+    public void Update(int id, string yeniAdSoyad)
     {
         if (string.IsNullOrWhiteSpace(yeniAdSoyad))
             throw new Exception("Yazar adi bos olamaz.");
 
-        var yazar = _yazarRepo.Getir(id) ?? throw new Exception("Yazar bulunamadi.");
+        var yazar = _yazarRepo.GetById(id) ?? throw new Exception("Yazar bulunamadi.");
         yazar.AdSoyad = yeniAdSoyad;
-        _yazarRepo.Guncelle(yazar);
+        _yazarRepo.Update(yazar);
     }
 
-    // VERI BUTUNLUGU KURALI:
-    // Kitabin yazari zorunlu oldugu icin, kitabi olan yazar silinemez.
-    // Boyle bir deneme hata verir; sahipsiz kitap olusmaz.
-    public void Sil(int id)
+    public void Delete(int id)
     {
-        var yazar = _yazarRepo.Getir(id) ?? throw new Exception("Yazar bulunamadi.");
+        var yazar = _yazarRepo.GetByIdWithBooks(id) ?? throw new Exception("Yazar bulunamadi.");
 
         if (yazar.Kitaplar.Any())
             throw new Exception($"Bu yazarin {yazar.Kitaplar.Count} kitabi var. Yazar silinemez.");
 
-        _yazarRepo.Sil(yazar);
+        _yazarRepo.Delete(yazar);
     }
 
-    public List<YazarListeDto> Hepsi() =>
-        _yazarRepo.Hepsi().Select(y => new YazarListeDto
+    public List<YazarListeDto> GetList() =>
+        _yazarRepo.GetListWithBooks().Select(y => new YazarListeDto
         {
             Id = y.Id,
             AdSoyad = y.AdSoyad,

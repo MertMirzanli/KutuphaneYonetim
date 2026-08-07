@@ -13,37 +13,36 @@ public class KategoriService
         _kategoriRepo = kategoriRepo;
     }
 
-    public void Ekle(string ad)
+    public void Create(string ad)
     {
         if (string.IsNullOrWhiteSpace(ad))
             throw new Exception("Kategori adi bos olamaz.");
 
-        _kategoriRepo.Ekle(new Kategori { Ad = ad });
+        _kategoriRepo.Create(new Kategori { Ad = ad });
     }
 
-    public void Guncelle(int id, string yeniAd)
+    public void Update(int id, string yeniAd)
     {
         if (string.IsNullOrWhiteSpace(yeniAd))
             throw new Exception("Kategori adi bos olamaz.");
 
-        var kategori = _kategoriRepo.Getir(id) ?? throw new Exception("Kategori bulunamadi.");
+        var kategori = _kategoriRepo.GetById(id) ?? throw new Exception("Kategori bulunamadi.");
         kategori.Ad = yeniAd;
-        _kategoriRepo.Guncelle(kategori);
+        _kategoriRepo.Update(kategori);
     }
 
-    
-    public void Sil(int id)
+    public void Delete(int id)
     {
-        var kategori = _kategoriRepo.Getir(id) ?? throw new Exception("Kategori bulunamadi.");
+        var kategori = _kategoriRepo.GetByIdWithBooks(id) ?? throw new Exception("Kategori bulunamadi.");
 
         if (kategori.Kitaplar.Any())
             throw new Exception($"Bu kategoride {kategori.Kitaplar.Count} kitap var. Once kitaplardan cikarin.");
 
-        _kategoriRepo.Sil(kategori);
+        _kategoriRepo.Delete(kategori);
     }
 
-    public List<KategoriListeDto> Hepsi() =>
-        _kategoriRepo.Hepsi().Select(c => new KategoriListeDto
+    public List<KategoriListeDto> GetList() =>
+        _kategoriRepo.GetListWithBooks().Select(c => new KategoriListeDto
         {
             Id = c.Id,
             Ad = c.Ad

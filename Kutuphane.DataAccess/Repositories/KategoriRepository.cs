@@ -4,39 +4,16 @@ using Kutuphane.Entities;
 
 namespace Kutuphane.DataAccess.Repositories;
 
-public class KategoriRepository : IKategoriRepository
+public class KategoriRepository : GenericRepository<Kategori>, IKategoriRepository
 {
-    private readonly KutuphaneContext _context;
+    public KategoriRepository(KutuphaneContext context) : base(context) { }
 
-    public KategoriRepository(KutuphaneContext context)
-    {
-        _context = context;
-    }
+    public List<Kategori> GetListWithBooks() =>
+        _dbSet.Include(c => c.Kitaplar).ToList();
 
-    public List<Kategori> Hepsi() =>
-        _context.Kategoriler.Include(c => c.Kitaplar).ToList();
+    public Kategori? GetByIdWithBooks(int id) =>
+        _dbSet.Include(c => c.Kitaplar).FirstOrDefault(c => c.Id == id);
 
-    public Kategori? Getir(int id) =>
-        _context.Kategoriler.Include(c => c.Kitaplar).FirstOrDefault(c => c.Id == id);
-
-    public List<Kategori> IdlereGoreGetir(List<int> idler) =>
-        _context.Kategoriler.Where(c => idler.Contains(c.Id)).ToList();
-
-    public void Ekle(Kategori kategori)
-    {
-        _context.Kategoriler.Add(kategori);
-        _context.SaveChanges();
-    }
-
-    public void Guncelle(Kategori kategori)
-    {
-        _context.Kategoriler.Update(kategori);
-        _context.SaveChanges();
-    }
-
-    public void Sil(Kategori kategori)
-    {
-        _context.Kategoriler.Remove(kategori);
-        _context.SaveChanges();
-    }
+    public List<Kategori> GetByIds(List<int> idler) =>
+        _dbSet.Where(c => idler.Contains(c.Id)).ToList();
 }

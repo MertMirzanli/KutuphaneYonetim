@@ -1,4 +1,3 @@
-using Microsoft.EntityFrameworkCore;
 using Kutuphane.DataAccess.Context;
 using Kutuphane.DataAccess.Repositories;
 using Kutuphane.DTO;
@@ -21,7 +20,7 @@ public class KitapService
         _kategoriRepo = kategoriRepo;
     }
 
-       public void Ekle(KitapEkleDto dto)
+    public void Create(KitapEkleDto dto)
     {
         if (string.IsNullOrWhiteSpace(dto.Ad))
             throw new Exception("Kitap adi bos olamaz.");
@@ -31,7 +30,6 @@ public class KitapService
         {
             int yazarId = dto.YazarId;
 
-            // YazarId 0 ise yeni yazar olustur
             if (yazarId == 0)
             {
                 if (string.IsNullOrWhiteSpace(dto.YeniYazarAdSoyad))
@@ -39,11 +37,11 @@ public class KitapService
 
                 var yeniYazar = new Yazar { AdSoyad = dto.YeniYazarAdSoyad };
                 _context.Yazarlar.Add(yeniYazar);
-                _context.SaveChanges();      // yazar kaydedildi, Id olustu
+                _context.SaveChanges();
                 yazarId = yeniYazar.Id;
             }
 
-            var kategoriler = _kategoriRepo.IdlereGoreGetir(dto.KategoriIdler);
+            var kategoriler = _kategoriRepo.GetByIds(dto.KategoriIdler);
 
             var kitap = new Kitap
             {
@@ -51,42 +49,40 @@ public class KitapService
                 YazarId = yazarId,
                 Kategoriler = kategoriler
             };
-            _kitapRepo.Ekle(kitap);          // kitap kaydedildi
+            _kitapRepo.Create(kitap);
 
-            transaction.Commit();            // her sey yolunda -> onayla
+            transaction.Commit();
         }
         catch
         {
-            transaction.Rollback();          // hata -> hepsini geri al
+            transaction.Rollback();
             throw;
         }
     }
 
-    public void Guncelle(int id, string yeniAd, int yeniYazarId, List<int> kategoriIdler)
+    public void Update(int id, string yeniAd, int yeniYazarId, List<int> kategoriIdler)
     {
-        var kitap = _kitapRepo.Getir(id) ?? throw new Exception("Kitap bulunamadi.");
+        var kitap = _kitapRepo.GetByIdWithDetails(id) ?? throw new Exception("Kitap bulunamadi.");
 
         kitap.Ad = yeniAd;
         kitap.YazarId = yeniYazarId;
-        kitap.Kategoriler = _kategoriRepo.IdlereGoreGetir(kategoriIdler);
+        kitap.Kategoriler = _kategoriRepo.GetByIds(kategoriIdler);
 
-        _kitapRepo.Guncelle(kitap);
+        _kitapRepo.Update(kitap);
     }
 
-    public void Sil(int id)
+    public void Delete(int id)
     {
-        var kitap = _kitapRepo.Getir(id) ?? throw new Exception("Kitap bulunamadi.");
-        _kitapRepo.Sil(kitap);
+        var kitap = _kitapRepo.GetByIdWithDetails(id) ?? throw new Exception("Kitap bulunamadi.");
+        _kitapRepo.Delete(kitap);
     }
 
-    // Listeleme: entity'yi degil, DTO'yu doneriz.
-    public List<KitapListeDto> Hepsi() => Cevir(_kitapRepo.Hepsi());
-    public List<KitapListeDto> AdaGoreAra(string k) => Cevir(_kitapRepo.AdaGoreAra(k));
-    public List<KitapListeDto> YazaraGore(int id) => Cevir(_kitapRepo.YazaraGore(id));
-    public List<KitapListeDto> KategoriyeGore(int id) => Cevir(_kitapRepo.KategoriyeGore(id));
+    public List<KitapListeDto> GetList() => ToDto(_kitapRepo.GetListWithDetails());
+    public List<KitapListeDto> SearchByName(string k) => ToDto(_kitapRepo.SearchByName(k));
+    public List<KitapListeDto> GetByAuthor(int id) => ToDto(_kitapRepo.GetByAuthor(id));
+    public List<KitapListeDto> GetByCategory(int id) => ToDto(_kitapRepo.GetByCategory(id));
 
-    // Entity -> DTO donusumu
-    private List<KitapListeDto> Cevir(List<Kitap> kitaplar) =>
+    private List<KitapListeDto> ToDto(List<Kitap> kitaplar) =>
         kitaplar.Select(k => new KitapListeDto
         {
             Id = k.Id,

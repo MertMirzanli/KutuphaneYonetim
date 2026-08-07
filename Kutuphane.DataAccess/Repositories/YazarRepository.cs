@@ -4,36 +4,13 @@ using Kutuphane.Entities;
 
 namespace Kutuphane.DataAccess.Repositories;
 
-public class YazarRepository : IYazarRepository
+public class YazarRepository : GenericRepository<Yazar>, IYazarRepository
 {
-    private readonly KutuphaneContext _context;
+    public YazarRepository(KutuphaneContext context) : base(context) { }
 
-    public YazarRepository(KutuphaneContext context)
-    {
-        _context = context;
-    }
+    public List<Yazar> GetListWithBooks() =>
+        _dbSet.Include(y => y.Kitaplar).ToList();
 
-    public List<Yazar> Hepsi() =>
-        _context.Yazarlar.Include(y => y.Kitaplar).ToList();
-
-    public Yazar? Getir(int id) =>
-        _context.Yazarlar.Include(y => y.Kitaplar).FirstOrDefault(y => y.Id == id);
-
-    public void Ekle(Yazar yazar)
-    {
-        _context.Yazarlar.Add(yazar);
-        _context.SaveChanges();
-    }
-
-    public void Guncelle(Yazar yazar)
-    {
-        _context.Yazarlar.Update(yazar);
-        _context.SaveChanges();
-    }
-
-    public void Sil(Yazar yazar)
-    {
-        _context.Yazarlar.Remove(yazar);
-        _context.SaveChanges();
-    }
+    public Yazar? GetByIdWithBooks(int id) =>
+        _dbSet.Include(y => y.Kitaplar).FirstOrDefault(y => y.Id == id);
 }

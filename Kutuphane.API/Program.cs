@@ -3,7 +3,6 @@ using Kutuphane.DataAccess.Context;
 using Kutuphane.DataAccess.Repositories;
 using Kutuphane.DTO;
 
-
 var context = new KutuphaneContext();
 
 var kitapRepo = new KitapRepository(context);
@@ -33,7 +32,6 @@ while (true)
     }
 }
 
-// ---------------- KITAP MENUSU ----------------
 void KitapMenu()
 {
     while (true)
@@ -54,26 +52,26 @@ void KitapMenu()
             switch (Console.ReadLine())
             {
                 case "1":
-                    KitaplariYaz(kitapService.Hepsi());
+                    KitaplariYaz(kitapService.GetList());
                     break;
 
                 case "2":
                     Console.Write("Aranacak kelime: ");
-                    KitaplariYaz(kitapService.AdaGoreAra(Console.ReadLine() ?? ""));
+                    KitaplariYaz(kitapService.SearchByName(Console.ReadLine() ?? ""));
                     break;
 
                 case "3":
                     YazarlariYaz();
                     Console.Write("Yazar Id: ");
                     if (int.TryParse(Console.ReadLine(), out int yid))
-                        KitaplariYaz(kitapService.YazaraGore(yid));
+                        KitaplariYaz(kitapService.GetByAuthor(yid));
                     break;
 
                 case "4":
                     KategorileriYaz();
                     Console.Write("Kategori Id: ");
                     if (int.TryParse(Console.ReadLine(), out int cid))
-                        KitaplariYaz(kitapService.KategoriyeGore(cid));
+                        KitaplariYaz(kitapService.GetByCategory(cid));
                     break;
 
                 case "5": KitapEkle(); break;
@@ -117,7 +115,7 @@ void KitapEkle()
         KategoriIdler = kategoriIdler
     };
 
-    kitapService.Ekle(dto);
+    kitapService.Create(dto);
     Console.WriteLine(yazarId == 0
         ? "Kitap ve yeni yazar eklendi (tek transaction)."
         : "Kitap eklendi.");
@@ -125,7 +123,7 @@ void KitapEkle()
 
 void KitapGuncelle()
 {
-    KitaplariYaz(kitapService.Hepsi());
+    KitaplariYaz(kitapService.GetList());
     Console.Write("Guncellenecek kitap Id: ");
     if (!int.TryParse(Console.ReadLine(), out int id)) return;
 
@@ -138,21 +136,20 @@ void KitapGuncelle()
 
     var kategoriIdler = KategoriIdlerSec();
 
-    kitapService.Guncelle(id, ad, yazarId, kategoriIdler);
+    kitapService.Update(id, ad, yazarId, kategoriIdler);
     Console.WriteLine("Kitap guncellendi.");
 }
 
 void KitapSil()
 {
-    KitaplariYaz(kitapService.Hepsi());
+    KitaplariYaz(kitapService.GetList());
     Console.Write("Silinecek kitap Id: ");
     if (!int.TryParse(Console.ReadLine(), out int id)) return;
 
-    kitapService.Sil(id);
+    kitapService.Delete(id);
     Console.WriteLine("Kitap silindi.");
 }
 
-// Hizali tablo. DTO kullandigimiz icin id degil, adlar geliyor.
 void KitaplariYaz(List<KitapListeDto> kitaplar)
 {
     if (kitaplar.Count == 0)
@@ -167,7 +164,6 @@ void KitaplariYaz(List<KitapListeDto> kitaplar)
         Console.WriteLine($"{k.Id,-4}{k.KitapAdi,-25}{k.YazarAdi,-18}{k.Kategoriler,-25}");
 }
 
-// ---------------- YAZAR MENUSU ----------------
 void YazarMenu()
 {
     while (true)
@@ -190,7 +186,7 @@ void YazarMenu()
 
                 case "2":
                     Console.Write("Ad soyad: ");
-                    yazarService.Ekle(Console.ReadLine() ?? "");
+                    yazarService.Create(Console.ReadLine() ?? "");
                     Console.WriteLine("Yazar eklendi.");
                     break;
 
@@ -200,7 +196,7 @@ void YazarMenu()
                     if (int.TryParse(Console.ReadLine(), out int gid))
                     {
                         Console.Write("Yeni ad soyad: ");
-                        yazarService.Guncelle(gid, Console.ReadLine() ?? "");
+                        yazarService.Update(gid, Console.ReadLine() ?? "");
                         Console.WriteLine("Yazar guncellendi.");
                     }
                     break;
@@ -210,7 +206,7 @@ void YazarMenu()
                     Console.Write("Silinecek yazar Id: ");
                     if (int.TryParse(Console.ReadLine(), out int sid))
                     {
-                        yazarService.Sil(sid);
+                        yazarService.Delete(sid);
                         Console.WriteLine("Yazar silindi.");
                     }
                     break;
@@ -228,7 +224,7 @@ void YazarMenu()
 
 void YazarlariYaz()
 {
-    var yazarlar = yazarService.Hepsi();
+    var yazarlar = yazarService.GetList();
     if (yazarlar.Count == 0)
     {
         Console.WriteLine("Hic yazar yok.");
@@ -239,7 +235,6 @@ void YazarlariYaz()
         Console.WriteLine($"  {y.Id}) {y.AdSoyad}  ({y.KitapSayisi} kitap)");
 }
 
-// ---------------- KATEGORI MENUSU ----------------
 void KategoriMenu()
 {
     while (true)
@@ -262,7 +257,7 @@ void KategoriMenu()
 
                 case "2":
                     Console.Write("Kategori adi: ");
-                    kategoriService.Ekle(Console.ReadLine() ?? "");
+                    kategoriService.Create(Console.ReadLine() ?? "");
                     Console.WriteLine("Kategori eklendi.");
                     break;
 
@@ -272,7 +267,7 @@ void KategoriMenu()
                     if (int.TryParse(Console.ReadLine(), out int gid))
                     {
                         Console.Write("Yeni ad: ");
-                        kategoriService.Guncelle(gid, Console.ReadLine() ?? "");
+                        kategoriService.Update(gid, Console.ReadLine() ?? "");
                         Console.WriteLine("Kategori guncellendi.");
                     }
                     break;
@@ -282,7 +277,7 @@ void KategoriMenu()
                     Console.Write("Silinecek kategori Id: ");
                     if (int.TryParse(Console.ReadLine(), out int sid))
                     {
-                        kategoriService.Sil(sid);
+                        kategoriService.Delete(sid);
                         Console.WriteLine("Kategori silindi.");
                     }
                     break;
@@ -300,7 +295,7 @@ void KategoriMenu()
 
 void KategorileriYaz()
 {
-    var kategoriler = kategoriService.Hepsi();
+    var kategoriler = kategoriService.GetList();
     if (kategoriler.Count == 0)
     {
         Console.WriteLine("Hic kategori yok.");

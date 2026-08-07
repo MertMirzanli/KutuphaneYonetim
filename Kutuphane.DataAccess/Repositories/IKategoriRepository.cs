@@ -2,12 +2,9 @@ using Kutuphane.Entities;
 
 namespace Kutuphane.DataAccess.Repositories;
 
-public interface IKategoriRepository
+public interface IKategoriRepository : IGenericRepository<Kategori>
 {
-    List<Kategori> Hepsi();
-    Kategori? Getir(int id);
-    List<Kategori> IdlereGoreGetir(List<int> idler);
-    void Ekle(Kategori kategori);
-    void Guncelle(Kategori kategori);
-    void Sil(Kategori kategori);
+    List<Kategori> GetListWithBooks();
+    Kategori? GetByIdWithBooks(int id);
+    List<Kategori> GetByIds(List<int> idler);
 }

@@ -2,14 +2,11 @@ using Kutuphane.Entities;
 
 namespace Kutuphane.DataAccess.Repositories;
 
-public interface IKitapRepository
+public interface IKitapRepository : IGenericRepository<Kitap>
 {
-    List<Kitap> Hepsi();
-    List<Kitap> AdaGoreAra(string kelime);
-    List<Kitap> YazaraGore(int yazarId);
-    List<Kitap> KategoriyeGore(int kategoriId);
-    Kitap? Getir(int id);
-    void Ekle(Kitap kitap);
-    void Guncelle(Kitap kitap);
-    void Sil(Kitap kitap);
+    List<Kitap> GetListWithDetails();
+    List<Kitap> SearchByName(string kelime);
+    List<Kitap> GetByAuthor(int yazarId);
+    List<Kitap> GetByCategory(int kategoriId);
+    Kitap? GetByIdWithDetails(int id);
 }

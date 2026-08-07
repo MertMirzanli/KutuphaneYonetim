@@ -16,14 +16,13 @@ public class KutuphaneContext : DbContext
 
     protected override void OnModelCreating(ModelBuilder modelBuilder)
     {
-        
+
         modelBuilder.Entity<Kitap>()
             .HasOne(k => k.Yazar)
             .WithMany(y => y.Kitaplar)
             .HasForeignKey(k => k.YazarId)
             .OnDelete(DeleteBehavior.Restrict);
 
-       
         modelBuilder.Entity<Kitap>()
             .HasMany(k => k.Kategoriler)
             .WithMany(c => c.Kitaplar);
